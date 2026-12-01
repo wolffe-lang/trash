@@ -2,79 +2,79 @@
  "lupin": {
   "assets": [
    {
-    "browser_download_url": "https://github.com/wolffe-lang/wolf-interp/releases/download/v0.1.62/lupin-0.1.62-aarch64-apple-darwin.tar.gz",
-    "digest": "sha256:228790ef3aef7605a2f9524abdcb6de5c8a5fa179437d82f3d3af262495a4e7f",
-    "id": 741637603,
-    "name": "lupin-0.1.62-aarch64-apple-darwin.tar.gz"
+    "browser_download_url": "https://github.com/wolffe-lang/wolf-interp/releases/download/v0.1.63/lupin-0.1.63-aarch64-apple-darwin.tar.gz",
+    "digest": "sha256:8e6a14d7192170275af558f7258f1705c70ea9b7b7721ef87db9949d20d4482a",
+    "id": 786263637,
+    "name": "lupin-0.1.63-aarch64-apple-darwin.tar.gz"
    },
    {
-    "browser_download_url": "https://github.com/wolffe-lang/wolf-interp/releases/download/v0.1.62/lupin-0.1.62-aarch64-unknown-linux-gnu.tar.gz",
-    "digest": "sha256:f5391308ad9cd8ae1e31a42e7a17c1453679e2a0ac03f83783c4ac52e650ef2e",
-    "id": 741570541,
-    "name": "lupin-0.1.62-aarch64-unknown-linux-gnu.tar.gz"
+    "browser_download_url": "https://github.com/wolffe-lang/wolf-interp/releases/download/v0.1.63/lupin-0.1.63-aarch64-unknown-linux-gnu.tar.gz",
+    "digest": "sha256:3a8e83f26cf24a3a40450e1508fe66b51abdf53d077107dcac33f3768fd92a6e",
+    "id": 786018040,
+    "name": "lupin-0.1.63-aarch64-unknown-linux-gnu.tar.gz"
    },
    {
-    "browser_download_url": "https://github.com/wolffe-lang/wolf-interp/releases/download/v0.1.62/lupin-0.1.62-x86_64-pc-windows-msvc.zip",
-    "digest": "sha256:423ba4073179b72d925e9e835a3b035ca0fdfcb69042dd0eab0732e23141e537",
-    "id": 741573799,
-    "name": "lupin-0.1.62-x86_64-pc-windows-msvc.zip"
+    "browser_download_url": "https://github.com/wolffe-lang/wolf-interp/releases/download/v0.1.63/lupin-0.1.63-x86_64-pc-windows-msvc.zip",
+    "digest": "sha256:ef21106adcb8f9b4e3f026b8959ab5841c0909201e82187c4a6047392cf2f0f2",
+    "id": 786020120,
+    "name": "lupin-0.1.63-x86_64-pc-windows-msvc.zip"
    },
    {
-    "browser_download_url": "https://github.com/wolffe-lang/wolf-interp/releases/download/v0.1.62/lupin-0.1.62-x86_64-unknown-linux-gnu.tar.gz",
-    "digest": "sha256:3b3bf9c23a9e545a4a99e65a5183d0c5e71e91d6bfb8a189147e2701c03e177f",
-    "id": 741571183,
-    "name": "lupin-0.1.62-x86_64-unknown-linux-gnu.tar.gz"
+    "browser_download_url": "https://github.com/wolffe-lang/wolf-interp/releases/download/v0.1.63/lupin-0.1.63-x86_64-unknown-linux-gnu.tar.gz",
+    "digest": "sha256:45e71c6f8f577f045312d58be28e70abd5f94f2160740043976da041501df554",
+    "id": 786018755,
+    "name": "lupin-0.1.63-x86_64-unknown-linux-gnu.tar.gz"
    },
    {
-    "browser_download_url": "https://github.com/wolffe-lang/wolf-interp/releases/download/v0.1.62/lupin-0.1.62-x86_64-unknown-linux-musl.tar.gz",
-    "digest": "sha256:1cfbe548262c3bd0b75be731adbf88caf8239d8f4a5b75cb6727052eb0b33057",
-    "id": 741570593,
-    "name": "lupin-0.1.62-x86_64-unknown-linux-musl.tar.gz"
+    "browser_download_url": "https://github.com/wolffe-lang/wolf-interp/releases/download/v0.1.63/lupin-0.1.63-x86_64-unknown-linux-musl.tar.gz",
+    "digest": "sha256:a9bed175edd584610452d82810f07a5c4175ce03f8b5ca6435de7ce53c2e8d3e",
+    "id": 786019148,
+    "name": "lupin-0.1.63-x86_64-unknown-linux-musl.tar.gz"
    },
    {
-    "browser_download_url": "https://github.com/wolffe-lang/wolf-interp/releases/download/v0.1.62/lupin.exe",
-    "digest": "sha256:035da8a67e1d658e7de86b901c5671be0722386565956b304b21ae934662e687",
-    "id": 741573801,
+    "browser_download_url": "https://github.com/wolffe-lang/wolf-interp/releases/download/v0.1.63/lupin.exe",
+    "digest": "sha256:eb464cc9164fad51700e948692e6fd244b9a9dc04aea7829e0e35fce4a60b3a5",
+    "id": 786020114,
     "name": "lupin.exe"
    }
   ],
-  "release_id": 443651522,
-  "tag": "v0.1.62"
+  "release_id": 456389804,
+  "tag": "v0.1.63"
  },
  "wolf": {
   "assets": [
    {
-    "browser_download_url": "https://github.com/wolffe-lang/wolf-lang/releases/download/v0.2.40/wolf-0.2.40-aarch64-apple-darwin.tar.gz",
-    "digest": "sha256:3f18a56562fb089da05a50a612e031cd297f20a617b9e6e7ada768fbeb69e72b",
-    "id": 742318507,
-    "name": "wolf-0.2.40-aarch64-apple-darwin.tar.gz"
+    "browser_download_url": "https://github.com/wolffe-lang/wolf-lang/releases/download/v0.2.42/wolf-0.2.42-aarch64-apple-darwin.tar.gz",
+    "digest": "sha256:0ff7cdd717795bb239622a51078667a46312c2f386656496fc8fb90642c9ef98",
+    "id": 810044038,
+    "name": "wolf-0.2.42-aarch64-apple-darwin.tar.gz"
    },
    {
-    "browser_download_url": "https://github.com/wolffe-lang/wolf-lang/releases/download/v0.2.40/wolf-0.2.40-aarch64-unknown-linux-gnu.tar.gz",
-    "digest": "sha256:cea26eea215e7cdba60db2870c0eb4d2c5738065046ec5fe6e0eec7da55e48cd",
-    "id": 742302479,
-    "name": "wolf-0.2.40-aarch64-unknown-linux-gnu.tar.gz"
+    "browser_download_url": "https://github.com/wolffe-lang/wolf-lang/releases/download/v0.2.42/wolf-0.2.42-aarch64-unknown-linux-gnu.tar.gz",
+    "digest": "sha256:4fa46005b75e753e364d07ebe65eaba4432e080a486582198801cd1a93d652b0",
+    "id": 809812615,
+    "name": "wolf-0.2.42-aarch64-unknown-linux-gnu.tar.gz"
    },
    {
-    "browser_download_url": "https://github.com/wolffe-lang/wolf-lang/releases/download/v0.2.40/wolf-0.2.40-x86_64-pc-windows-msvc.tar.gz",
-    "digest": "sha256:df7ef8037df30394de4909217d42861732a6ed60c0991eb00990b4bc5441cbd8",
-    "id": 742336382,
-    "name": "wolf-0.2.40-x86_64-pc-windows-msvc.tar.gz"
+    "browser_download_url": "https://github.com/wolffe-lang/wolf-lang/releases/download/v0.2.42/wolf-0.2.42-x86_64-pc-windows-msvc.tar.gz",
+    "digest": "sha256:0b3062aca90c651a92f5f493a99332c18c874b26f0a780c659d76b70860ade63",
+    "id": 809822256,
+    "name": "wolf-0.2.42-x86_64-pc-windows-msvc.tar.gz"
    },
    {
-    "browser_download_url": "https://github.com/wolffe-lang/wolf-lang/releases/download/v0.2.40/wolf-0.2.40-x86_64-unknown-linux-gnu.tar.gz",
-    "digest": "sha256:bc2020e0b7400c18162a6072c299c65c0582ea74a0eba22aaa57ca04ae13e7e1",
-    "id": 742327489,
-    "name": "wolf-0.2.40-x86_64-unknown-linux-gnu.tar.gz"
+    "browser_download_url": "https://github.com/wolffe-lang/wolf-lang/releases/download/v0.2.42/wolf-0.2.42-x86_64-unknown-linux-gnu.tar.gz",
+    "digest": "sha256:6c4e02cefc1caf58b3fdf53364723ffac6d7be24c57ed6a739f7cf09271d179c",
+    "id": 809813830,
+    "name": "wolf-0.2.42-x86_64-unknown-linux-gnu.tar.gz"
    },
    {
-    "browser_download_url": "https://github.com/wolffe-lang/wolf-lang/releases/download/v0.2.40/wolf-rt-0.2.40-x86_64-unknown-linux-musl.tar.gz",
-    "digest": "sha256:6d30737a02f02f9b19f6ef5b8b381802f0d0e2a179c37a4c1f638bca5e05c6da",
-    "id": 742323480,
-    "name": "wolf-rt-0.2.40-x86_64-unknown-linux-musl.tar.gz"
+    "browser_download_url": "https://github.com/wolffe-lang/wolf-lang/releases/download/v0.2.42/wolf-rt-0.2.42-x86_64-unknown-linux-musl.tar.gz",
+    "digest": "sha256:a2452c0e6d9a2962307c1c562b08d39c17bac2cfd0c8d61b668022db2e6db565",
+    "id": 809812819,
+    "name": "wolf-rt-0.2.42-x86_64-unknown-linux-musl.tar.gz"
    }
   ],
-  "release_id": 443798290,
-  "tag": "v0.2.40"
+  "release_id": 462649415,
+  "tag": "v0.2.42"
  }
 }

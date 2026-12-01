@@ -2,25 +2,25 @@
 # Each wolf archive binds its included standard library and runtime too.
 
 [wolf]
-version = "0.2.40"
+version = "0.2.42"
 repo = "wolffe-lang/wolf-lang"
-rev = "b333b9da8560e4e1dfd6e30099d14d98e752f9e1"
-aarch64-apple-darwin = "3f18a56562fb089da05a50a612e031cd297f20a617b9e6e7ada768fbeb69e72b"
-x86_64-unknown-linux-gnu = "bc2020e0b7400c18162a6072c299c65c0582ea74a0eba22aaa57ca04ae13e7e1"
-aarch64-unknown-linux-gnu = "cea26eea215e7cdba60db2870c0eb4d2c5738065046ec5fe6e0eec7da55e48cd"
+rev = "95e4053fc4cb818e18454057bc5557f75d5571c3"
+aarch64-apple-darwin = "0ff7cdd717795bb239622a51078667a46312c2f386656496fc8fb90642c9ef98"
+x86_64-unknown-linux-gnu = "6c4e02cefc1caf58b3fdf53364723ffac6d7be24c57ed6a739f7cf09271d179c"
+aarch64-unknown-linux-gnu = "4fa46005b75e753e364d07ebe65eaba4432e080a486582198801cd1a93d652b0"
 
 [lupin]
-# The reference interpreter paired with wolf 0.2.40; its conformance
+# The reference interpreter paired with wolf 0.2.42; its conformance
 # pin is 5f1f1c9.
-version = "0.1.62"
+version = "0.1.63"
 repo = "wolffe-lang/wolf-interp"
-rev = "72eff3c99b3a9e434b059f5dd3e4b1d29c862ddc"
-aarch64-apple-darwin = "228790ef3aef7605a2f9524abdcb6de5c8a5fa179437d82f3d3af262495a4e7f"
-x86_64-unknown-linux-gnu = "3b3bf9c23a9e545a4a99e65a5183d0c5e71e91d6bfb8a189147e2701c03e177f"
-aarch64-unknown-linux-gnu = "f5391308ad9cd8ae1e31a42e7a17c1453679e2a0ac03f83783c4ac52e650ef2e"
+rev = "2becebc40bfb897de99c8e38f972566a5ae3059b"
+aarch64-apple-darwin = "8e6a14d7192170275af558f7258f1705c70ea9b7b7721ef87db9949d20d4482a"
+x86_64-unknown-linux-gnu = "45e71c6f8f577f045312d58be28e70abd5f94f2160740043976da041501df554"
+aarch64-unknown-linux-gnu = "3a8e83f26cf24a3a40450e1508fe66b51abdf53d077107dcac33f3768fd92a6e"
 
 [std]
 # The tree is pinned by commit: git's object hash is the digest. It is
 # the commit the wolf archive bundles as `std/`.
 repo = "wolffe-lang/wolf-std"
-rev = "be1d10fa2798cc6bc2a1fd0b2e559e283469c9bf"
+rev = "d58f9e1ce3af39b65a1502db21c7e6656b9f2b64"
