@@ -35,6 +35,7 @@ export LC_ALL=C.UTF-8 TERM=dumb
 unset TZ
 source "$root/tools/gate-steps.sh"
 step pin-metadata python3 -I tools/check-pins.py
+step fetch-retry python3 -I tools/fetch-retry-test.py
 step snapshot-index python3 -I tools/snapshot-update-test.py
 step snapshot-install python3 -I tools/snapshot-install-test.py
 step image-prefix python3 -I tools/image-prefix-test.py
