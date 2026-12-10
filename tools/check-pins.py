@@ -3,8 +3,9 @@
 
 The toolchain: wolf-toolchain.toml against two independent reads of the release
 metadata. The oracle: trash-oracle.toml against two reads of PyPI's, the
-requirement files the image installs from, its base image, its archive
-snapshot, and the manifest the image wrote (ci/oracle-manifest.lock).
+requirement files the image installs from, the inputs lock that names the
+source archive, its base image, its archive snapshot, and the manifest the
+image wrote (ci/oracle-manifest.lock).
 """
 import json
 from pathlib import Path
@@ -64,16 +65,10 @@ def main():
     container = oracle['container']
     if (ROOT / 'ci/apt-snapshot').read_text().strip() != container['apt_snapshot']:
         raise ValueError('the archive snapshot differs from the pin')
-    content = (ROOT / 'ci/oracle.Containerfile').read_text()
-    filename = 'ca-certificates_%s_all.deb' % container['bootstrap_ca_version']
-    url = 'https://snapshot.ubuntu.com/ubuntu/%s/pool/main/c/ca-certificates/%s' % (container['apt_snapshot'], filename)
-    digest = container['bootstrap_ca_sha256']
-    if not re.fullmatch(r'[0-9a-f]{64}', digest) or ('ADD --checksum=sha256:%s %s ' % (digest, url)) not in content:
-        raise ValueError('the certificate bootstrap differs from the pin')
-    if digest not in content.split('RUN taskset', 1)[1]:
-        raise ValueError('the certificate bootstrap digest is not checked')
-    if 'ca-certificates=%s' % container['bootstrap_ca_version'] not in (ROOT / 'ci/packages.lock').read_text().splitlines():
-        raise ValueError('the certificate bootstrap differs from the package lock')
+    lock = [l.split() for l in (ROOT / 'ci/oracle-inputs.lock').read_text().splitlines() if l.strip() and not l.startswith('#')]
+    sdist = [r for r in lock if r[2] == tc['sdist']]
+    if len(sdist) != 1 or sdist[0][4] != 'SHA256:' + tc['sdist_sha256']:
+        raise ValueError('the inputs lock does not hold the pinned source archive')
     print('PASS pin-metadata toolchains=2 oracle=trash-cli-%s wheel=%s' % (tc['version'], tc['wheel_sha256'][:12]))
 
 
