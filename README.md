@@ -136,11 +136,23 @@ upstream issue for each gap. `tools/census.py` runs them on Linux;
 
 trash-cli, pinned by the digest of its published source archive and of the
 wheel built from it (`trash-oracle.toml`), runs in a container image built by
-`ci/oracle.Containerfile` from a dated Ubuntu archive snapshot, every package
-version locked (`ci/packages.lock`). The image verifies a pinned certificate
-package before using it to bootstrap snapshot TLS; a failed index update stops
-the build rather than falling back to a live archive. It is only ever run as a
-program.
+`ci/oracle.Containerfile` with no network, every package version locked
+(`ci/packages.lock`). It is only ever run as a program.
+
+Every file the image installs is named in `ci/oracle-inputs.lock` by its size
+and digest: each `.deb` the base image lacks, by the SHA512 Ubuntu's signed
+indexes give for the snapshot in `ci/apt-snapshot` (the live archive's for
+versions still current), and the four Python files (setuptools, psutil, six
+and trash-cli's source archive) by the SHA-256 the requirement files pin.
+`tools/in-container` fetches them into `ci/inputs/` with `ci/oracle-inputs`,
+which tries, for each file, the files already there (the Actions cache), the
+archive's pool, which holds every version still current, Launchpad's
+librarian, which keeps every version ever published, and then the lock's own
+URI (Ubuntu's snapshot archive, or PyPI). A file is taken only at the lock's
+size and digest; a file no source gives is a fetch failure, exit 75, and no
+build starts. In CI the image itself is cached by the files its tag covers, so
+a run restores it rather than building it; a restored image is held to
+`ci/packages.lock` and `ci/oracle-manifest.lock` like a built one.
 
 `tools/oracle.py` runs each row of `tests/oracle/rows.json` on trash-cli and
 on this repository's commands in matching scratch homes, and compares every
