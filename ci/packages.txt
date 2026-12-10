@@ -1,6 +1,7 @@
-# The oracle image's packages, from the Ubuntu archive snapshot in
-# ci/apt-snapshot. ci/packages.lock is the whole closure they resolve to;
-# tools/in-container refuses an image whose closure differs from it.
+# The oracle image's packages, as of the Ubuntu archive snapshot in
+# ci/apt-snapshot. ci/packages.lock is the whole closure they resolve to, and
+# ci/oracle-inputs.lock names every .deb of it the base image lacks, by digest;
+# tools/in-container refuses an image whose closure differs from ci/packages.lock.
 binutils
 ca-certificates
 curl
