@@ -9,6 +9,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 COPY ci/inputs/debs/ /pins/debs/
 COPY ci/build-requirements.txt ci/oracle-sdist.txt ci/oracle-requirements.txt ci/oracle-wheel.txt /pins/
 RUN taskset -c "$BUILD_CPUS" sh -ec ' \
+  apt-get update; \
   apt-get install -y --no-install-recommends /pins/debs/*.deb; \
   dpkg-query -W | tr "\t" "=" | sort > /opt/oracle-packages.txt; \
   python3 -m venv /opt/build; \
