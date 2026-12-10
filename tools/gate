@@ -54,6 +54,10 @@ if [ "$mode" = unit ]; then
     step public-text-self-test python3 -I tools/check-public-text --self-test
     step public-text python3 -I tools/check-public-text
 fi
+# The image's inputs and its making are the host's: their rows run in the unit gate, outside the image.
+if [ "$mode" = unit ]; then
+    step oracle-inputs python3 -I ci/oracle-inputs-test.py
+fi
 [ "$mode" != unit ] || exit 0
 [ -f /opt/oracle-manifest.txt ] || { echo 'FAIL gate-linux-outside-the-image: run it through tools/in-container'; exit 2; }
 stage=$root/.wolf-bin
