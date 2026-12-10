@@ -1,9 +1,19 @@
 #!/usr/bin/env bash
-# tools/in-container [CMD...]: build the oracle image from ci/oracle.Containerfile,
+# tools/in-container [CMD...]: make the oracle image from ci/oracle.Containerfile,
 # hold it to its pins, then run CMD (default: tools/gate linux) inside it with the
 # repository at /work, a tmpfs at /xdev, the second file system the census
 # and the cross-device rows need, and a small tmpfs at /small, a home volume
 # too small for the item a space row trashes into it.
+#
+# The image is made from its locked inputs and nothing else. With TRASH_IMAGE_CACHE
+# set, an image saved there (oracle-image.tar) is loaded first. A missing image is
+# built: ci/oracle-inputs fetches every file ci/oracle-inputs.lock names into
+# ci/inputs/debs/ by its size and digest (the files already there, the archive's
+# pool, Launchpad's librarian, then the lock's URI) and exits 75 when no source
+# gives one, a fetch failure that builds nothing; then the build runs with no
+# network, so its failure is never a fetch failure, and with TRASH_IMAGE_CACHE set
+# the built image is saved there. A restored image is held to its pins like a
+# built one.
 #
 # Every write a row can make is capped: the image's root is read-only, and the
 # rows' scratch home (/tmp), /xdev and /small are tmpfs of a fixed size, so a
@@ -14,10 +24,11 @@
 #   TRASH_CPUS     the CPU list taskset gives every step inside (default 0)
 #   TRASH_MEMORY   the container's memory cap (default 12g)
 #   TRASH_IMAGE_PREFIX   image name prefix (default trash-oracle)
+#   TRASH_IMAGE_CACHE    a directory to restore the image from and save it to
 #   TRASH_ARCHIVES a directory of the pinned toolchain archives, mounted read-only
 #   TRASH_BOOTSTRAP=1  write ci/packages.lock and ci/oracle-manifest.lock from the
 #                  image instead of checking them (a re-pin; nothing else runs)
-#   TRASH_PREPARE_ONLY=1  build and check the image, run nothing
+#   TRASH_PREPARE_ONLY=1  make and check the image, run nothing
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 engine=${TRASH_ENGINE:-docker}
@@ -25,12 +36,42 @@ cpus=${TRASH_CPUS:-0}
 memory=${TRASH_MEMORY:-12g}
 mkdir -p "$root/target/oracle"
 image_step() {
-    key=$(cat "$root/ci/oracle.Containerfile" "$root/ci/apt-snapshot" "$root/ci/packages.txt" "$root/ci/snapshot-update.sh" "$root/ci/snapshot-install.sh" \
+    # The tag covers every file the build reads: the recipe, the inputs lock (every file
+    # it copies in, by size and digest), the fetcher, and the Python requirement files.
+    key=$(cat "$root/ci/oracle.Containerfile" "$root/ci/oracle-inputs.lock" "$root/ci/oracle-inputs" \
         "$root/ci/build-requirements.txt" "$root/ci/oracle-sdist.txt" "$root/ci/oracle-requirements.txt" \
         "$root/ci/oracle-wheel.txt" | sha256sum | cut -c1-20)
     image="${TRASH_IMAGE_PREFIX:-trash-oracle}:$key"
+    saved=${TRASH_IMAGE_CACHE:+$TRASH_IMAGE_CACHE/oracle-image.tar}
+    if ! "$engine" image inspect "$image" > /dev/null 2>&1 && [ -n "$saved" ] && [ -s "$saved" ]; then
+        if "$engine" load -i "$saved" && "$engine" image inspect "$image" > /dev/null 2>&1; then
+            echo "image restored from the cache"
+        else
+            echo "the cached image did not load; building it instead"
+            rm -f "$saved"
+        fi
+    fi
     if ! "$engine" image inspect "$image" > /dev/null 2>&1; then
-        "$engine" build --build-arg "BUILD_CPUS=$cpus" -f "$root/ci/oracle.Containerfile" -t "$image" "$root" || return
+        status=0
+        python3 -I "$root/ci/oracle-inputs" fetch --lock "$root/ci/oracle-inputs.lock" --set oracle \
+            --out "$root/ci/inputs" || status=$?
+        if [ "$status" -eq 75 ]; then
+            echo 'FETCH-FAILURE oracle-image: no source gave every locked input; no build ran'
+            return 75
+        fi
+        [ "$status" -eq 0 ] || { echo "FAIL oracle-image: ci/oracle-inputs exited $status"; return 1; }
+        "$engine" build --network=none --build-arg "BUILD_CPUS=$cpus" -f "$root/ci/oracle.Containerfile" -t "$image" "$root" \
+            || { echo 'FAIL oracle-image: the build failed; it has no network, so no fetch failed'; return 1; }
+        if [ -n "$saved" ]; then
+            mkdir -p "$TRASH_IMAGE_CACHE"
+            if "$engine" save -o "$saved.partial" "$image"; then
+                mv "$saved.partial" "$saved"
+                echo "image saved for the cache"
+            else
+                rm -f "$saved.partial"
+                echo "saving the image failed; the next run builds it again"
+            fi
+        fi
     fi
     "$engine" image inspect "$image" --format '{{.Id}}' > "$root/target/oracle/image-id.txt" || return
     echo "image $image $(cat "$root/target/oracle/image-id.txt")"
@@ -53,7 +94,7 @@ image_step() {
 start=$SECONDS rc=0
 printf 'START oracle-image\n'
 image_step > "$root/target/oracle/image.log" 2>&1 || rc=$?
-if [ "$rc" -eq 0 ]; then sed 's/^/  /' "$root/target/oracle/image.log"; else awk '/^FAIL / {print; next} {print "  " $0}' "$root/target/oracle/image.log"; fi
+if [ "$rc" -eq 0 ]; then sed 's/^/  /' "$root/target/oracle/image.log"; else awk '/^(FAIL|FETCH-FAILURE) / {print; next} {print "  " $0}' "$root/target/oracle/image.log"; fi
 printf 'END oracle-image exit=%s secs=%s\n' "$rc" "$((SECONDS-start))"
 [ "$rc" -eq 0 ] || exit "$rc"
 [ "${TRASH_BOOTSTRAP:-0}" != 1 ] || exit 0

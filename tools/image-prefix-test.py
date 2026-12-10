@@ -16,9 +16,16 @@ with tempfile.TemporaryDirectory(dir=tmp) as work:
     engine.chmod(0o755)
     fixture = work / 'fixture'
     (fixture / 'tools').mkdir(parents=True)
-    shutil.copytree(root / 'ci', fixture / 'ci')
+    shutil.copytree(root / 'ci', fixture / 'ci', ignore=shutil.ignore_patterns('inputs'))
     shutil.copy2(root / 'tools/in-container', fixture / 'tools/in-container')
-    env = dict(os.environ, TRASH_ENGINE=str(engine), TRASH_IMAGE_PREFIX='test-oracle', CAPTURE=str(capture))
+    # No input is reachable, so the missing image's fetch ends at once and nothing leaves the machine.
+    nowhere = 'http://127.0.0.1:9/'
+    (fixture / 'ci/oracle-inputs.lock').write_text(
+        'oracle %subuntu/20261107T000000Z/pool/main/x/x/x_1_amd64.deb x_1_amd64.deb 1 SHA512:%s\n' % (nowhere, '0' * 128))
+    env = dict(os.environ, TRASH_ENGINE=str(engine), TRASH_IMAGE_PREFIX='test-oracle', CAPTURE=str(capture),
+               ORACLE_INPUTS_LIBRARIAN=nowhere, ORACLE_INPUTS_ARCHIVE=nowhere, ORACLE_INPUTS_PAUSE='0',
+               ORACLE_INPUTS_BUDGET='10', ORACLE_INPUTS_FILE_SECONDS='2')
+    env.pop('TRASH_IMAGE_CACHE', None)
     result = subprocess.run(['bash', str(fixture / 'tools/in-container')], cwd=fixture, env=env,
                             text=True, capture_output=True)
     assert result.returncode != 0, 'the fake engine must stop the build'
