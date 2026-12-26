@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# From the repository root. The optional archive directory supports offline tests.
+set -euo pipefail
+infra=${1:?pinned release infrastructure required}
+scratch=${2:?scratch directory required}
+test "$(git -C "$infra" rev-parse HEAD)" = 3c268d737dc3080707638f54740cc941df4c654e
+test "$(git rev-parse --show-toplevel)" = "$PWD"
+mkdir -p "$scratch/home" "$scratch/tmp"
+export HOME="$(cd "$scratch/home" && pwd)" TMPDIR="$(cd "$scratch/tmp" && pwd)" SHELL=/bin/sh
+unset GH_TOKEN GITHUB_TOKEN
+host=x86_64-unknown-linux-gnu
+tag=v0.1.0
+fetch=()
+if [ "$#" -ge 3 ]; then fetch+=(--archive-dir "$3"); fi
+identity=()
+if [ "${GITHUB_REF_TYPE:-}" = tag ]; then
+    test "${GITHUB_REF_NAME:?}" = "$tag"
+    identity+=(--expect-sha "${GITHUB_SHA:?}")
+fi
+python3 -I tools/check-release --inputs
+if [ "${#fetch[@]}" -eq 0 ]; then
+    python3 -I tools/fetch-toolchain.py
+else
+    python3 -I tools/fetch-toolchain.py "${fetch[@]}"
+fi
+wolf=$(python3 -I -c 'import json; print(json.load(open(".wolf-bin/manifest.json"))["tools"]["wolf"]["root"])')
+ln -sfn "$wolf/wolf" .wolf-bin/wolf
+if [ -s "$wolf/RUNTIME-NOTICES" ]; then cp "$wolf/RUNTIME-NOTICES" .wolf-bin/RUNTIME-NOTICES; fi
+if [ "${#identity[@]}" -eq 0 ]; then
+    python3 -I "$infra/tools/tool-release" build --tag "$tag" --host "$host"
+else
+    python3 -I "$infra/tools/tool-release" build --tag "$tag" --host "$host" "${identity[@]}"
+fi
+sha=$(git rev-parse HEAD)
+python3 -I "$infra/tools/tool-release" smoke --tag "$tag" --host "$host" --expect-sha "$sha" --artifacts target/dist
+python3 -I tools/check-release --archive "target/dist/trash-0.1.0-$host.tar.gz"
