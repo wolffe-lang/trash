@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "name": "trash",
+  "experimental": true,
+  "manifest": "src/wolf.pkg",
+  "gate_workflow": ".github/workflows/release-gate.yml",
+  "gate_profile": "full",
+  "build": ["python3", "-I", "tools/build.py", "--wolf", ".wolf-bin/wolf", "--out", "target/release"],
+  "binaries": {
+    "trash": "target/release/trash",
+    "trash-empty": "target/release/trash-empty",
+    "trash-list": "target/release/trash-list",
+    "trash-restore": "target/release/trash-restore",
+    "trash-rm": "target/release/trash-rm"
+  },
+  "version_args": ["--version"],
+  "version_pattern": "^trash(?:-empty|-list|-restore)? \\(wolffe-lang trash\\) (?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$",
+  "version_exemptions": {
+    "trash-rm": "The first argument is always a literal pattern operand, including --version; the other four commands report the family version."
+  },
+  "smoke": [["{bin}/trash", "--version"], ["{bin}/trash-list"]],
+  "extra_files": ["LICENSE-TRAINING-DATA"]
+}
