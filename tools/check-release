@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Check the release input and exact five-command payload, then run a small scratch smoke."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+NAMES = {'trash', 'trash-empty', 'trash-list', 'trash-restore', 'trash-rm'}
+HOST = 'x86_64-unknown-linux-gnu'
+RELEASE = '0.1.0'
+FILES = {'BUILD.json', 'CHANGELOG.md', 'LICENSE', 'LICENSE-TRAINING-DATA',
+         'README.md', 'THIRD-PARTY-NOTICES', 'wolf-toolchain.toml'}
+
+
+def require(ok, row, why):
+    if not ok:
+        raise SystemExit(f'FAIL {row}: {why}')
+
+
+def exact(names, expected, source):
+    require(len(names) == len(expected) and set(names) == expected,
+            'release-bin-set', f'{source}: missing={sorted(expected - set(names))} extra={sorted(set(names) - expected)}')
+
+
+def inputs():
+    config = ROOT / '.github/release.json'
+    require(config.is_file(), 'release-config', 'release configuration is missing')
+    c = json.loads(config.read_text())
+    exact(list(c['binaries']), NAMES, 'configuration')
+    require(c['binaries'] == {name: 'target/release/' + name for name in NAMES},
+            'release-bin-set', 'configuration changes a command build path')
+    require(set(c.get('version_exemptions', {})) == {'trash-rm'} and c['version_args'] == ['--version'],
+            'release-config', 'only the literal-pattern command is exempt from the version probe')
+    require(c.get('experimental') is True and set(c.get('extra_files', [])) == {'LICENSE-TRAINING-DATA'},
+            'release-config', 'the first archive must be experimental and carry both licence files')
+    require(all((ROOT / name).is_file() for name in ('LICENSE', 'LICENSE-TRAINING-DATA')),
+            'release-config', 'a licence file is missing')
+    subprocess.run([sys.executable, '-I', str(ROOT / 'tools/check-version')], check=True)
+    manifest = re.sub(r'//[^\n]*', '', (ROOT / 'src/wolf.pkg').read_text())
+    require(re.findall(r'\bversion\s*:\s*"([^"]*)"', manifest) == [RELEASE],
+            'release-version', f'expected package version {RELEASE}')
+    print('PASS release-bin-set configuration five-commands no-rm')
+
+
+def run(argv, cwd, env):
+    return subprocess.run(argv, cwd=cwd, env=env, capture_output=True, timeout=15, check=True).stdout
+
+
+def payload(directory, mode):
+    exact([p.name for p in directory.iterdir()], NAMES if mode == 'static' else NAMES | FILES, mode)
+    print(f'PASS release-bin-set {mode} five-commands no-rm')
+    for name in sorted(NAMES):
+        exe = directory / name
+        require(stat.S_ISREG(exe.lstat().st_mode) and os.access(exe, os.X_OK),
+                'release-bin-set', f'{name} is not a regular executable')
+        elf = subprocess.check_output(['readelf', '-hW', '-lW', '-dW', exe], text=True, timeout=15)
+        require('Advanced Micro Devices X86-64' in elf, 'release-elf', f'{name} is not x86-64 ELF')
+        interp = bool(re.search(r'^\s*INTERP\s', elf, re.M))
+        needed = re.findall(r'\(NEEDED\).*\[([^]]+)\]', elf)
+        if mode == 'static':
+            require(re.search(r'Type:\s+EXEC', elf) and not interp and not needed,
+                    'release-elf', f'{name} is not static ET_EXEC')
+        else:
+            require(interp and 'libc.so.6' in needed, 'release-elf', f'{name} is not a dynamic GNU build')
+        print(f'PASS release-elf {mode} {name}')
+    with tempfile.TemporaryDirectory(prefix='trash-release-') as tmp:
+        home = Path(tmp)
+        env = {'PATH': '/usr/bin:/bin', 'HOME': tmp, 'SHELL': '/bin/sh', 'LC_ALL': 'C', 'TZ': 'UTC'}
+        for name in sorted(NAMES - {'trash-rm'}):
+            out = run([directory / name, '--version'], home, env)
+            require(out == f'{name} (wolffe-lang trash) {RELEASE}\n'.encode(),
+                    'release-version', f'{mode} {name} reported {out!r}')
+        print(f'PASS release-observed-version {mode} four-commands {RELEASE}')
+        (home / 'file with space').write_bytes(b'trash release\n')
+        run([directory / 'trash', 'file with space'], home, env)
+        item = home / 'Trash/files/file with space'
+        info = home / 'Trash/info/file with space.trashinfo'
+        require(not (home / 'file with space').exists() and item.read_bytes() == b'trash release\n' and info.is_file(),
+                'release-roundtrip', 'trash did not move the fixture')
+        listed = run([directory / 'trash-list'], home, env)
+        require(os.fsencode(home / 'file with space') in listed, 'release-roundtrip', 'trash-list missed the fixture')
+        run([directory / 'trash-rm', 'file with space'], home, env)
+        require(not item.exists() and not info.exists(), 'release-roundtrip', 'trash-rm failed to purge the fixture')
+        print(f'PASS release-roundtrip {mode} trash-list-purge')
+
+
+def unpack(archive, dest):
+    top = f'trash-{RELEASE}-{HOST}'
+    with tarfile.open(archive) as tar:
+        names = [m.name for m in tar.getmembers()]
+        exact(names, {top} | {f'{top}/{name}' for name in FILES | NAMES}, 'archive')
+        require(all(m.isdir() if m.name == top else m.isfile() for m in tar.getmembers()),
+                'release-bin-set', 'archive contains a non-regular member')
+        tar.extractall(dest, filter='data')
+    return dest / top
+
+
+def self_test():
+    for bad, row in [(list(NAMES | {'rm'}), 'configuration'),
+                     (list(NAMES - {'trash-rm'}), 'static'),
+                     (list(NAMES) + ['trash'], 'archive')]:
+        try:
+            exact(bad, NAMES, row)
+        except SystemExit as error:
+            require(str(error).startswith(f'FAIL release-bin-set: {row}:'), 'release-self-test', str(error))
+        else:
+            require(False, 'release-self-test', f'{row} accepted wrong names')
+    exact(list(NAMES), NAMES, 'fixture')
+    print('PASS release-self-test extra-rm missing-command duplicate-name')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--inputs', action='store_true')
+    mode.add_argument('--self-test', action='store_true')
+    mode.add_argument('--static', type=Path)
+    mode.add_argument('--archive', type=Path)
+    args = parser.parse_args()
+    if args.inputs:
+        inputs()
+    elif args.self_test:
+        self_test()
+    elif args.static:
+        payload(args.static.resolve(), 'static')
+    else:
+        with tempfile.TemporaryDirectory(prefix='trash-unpack-') as tmp:
+            payload(unpack(args.archive, Path(tmp)), 'archive')
+
+
+if __name__ == '__main__':
+    main()
