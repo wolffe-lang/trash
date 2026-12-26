@@ -1,14 +1,22 @@
 ## Unreleased
 
+## 0.1.0 — 2026-12-26
+
+- First experimental release of `trash`, `trash-list`, `trash-restore`,
+  `trash-rm` and `trash-empty`. The Linux x86-64 archive has no `rm` alias.
+  It contains the licence, training-data permission and third-party notices.
+- The Linux archive uses the system glibc. The static PAX build is separate.
+
 - `tools/check-public-text`, the check every repository of the organization carries, pinned by digest in
   `tools/public-text.conf`: documents, code comments and CI files hold no new internal work-item ids, decision
   numbers, machine names or planning paths (the ones already here are counted in `tools/public-text.baseline`,
   which may only shrink). The unit gate runs it and its self-test, and `.github/workflows/public-text.yml` runs
   both on every pull request, with no label.
 - The version is 0.1.0, no longer `0.1.0-dev`. The package manifest
-  (`src/wolf.pkg`, new; it declares `env`, `fs` and `exec`) names it, every
-  command's `--version` prints it from one constant, and a row
-  (`tools/check-version`, in the gate) fails if they differ.
+  (`src/wolf.pkg` declares `env`, `fs` and `exec`) names it, the four
+  commands with a `--version` flag print it from one constant, and
+  `tools/check-version` fails if they differ. `trash-rm` takes a pattern,
+  even when it is spelled `--version`.
 - Hardening. Every command syncs what it has made before it removes
   anything, so a power cut part-way loses no file, and a second run finishes
   what was cut short or refuses by name: `trash` takes back a name it had
