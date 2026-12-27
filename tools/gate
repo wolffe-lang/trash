@@ -86,6 +86,7 @@ step census-static python3 -I tools/census.py build --wolf "$wolf" --out target/
 step trash-build python3 -I tools/build.py --wolf "$wolf" --out target/bin
 step trash-unit python3 -I tools/unit.py --wolf "$wolf" --out target/unit
 step trash-static python3 -I tools/build.py --wolf "$wolf" --out target/static --static
+step release-static-payload python3 -I tools/check-release --static target/static/stripped
 step repro python3 -I tools/repro.py run --wolf "$wolf" --out target/repro
 step rowtool-static python3 -I tools/build.py --wolf "$wolf" --out target/static --static \
     --entry tests/pax/rowtool/main.lu:rowtool

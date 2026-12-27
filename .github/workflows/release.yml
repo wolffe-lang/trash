@@ -1,0 +1,20 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  gate:
+    uses: ./.github/workflows/release-gate.yml
+  ready:
+    needs: gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      TESTED_SHA: ${{ needs.gate.outputs.tested-sha }}
+    steps:
+      - shell: bash
+        run: |
+          test "$TESTED_SHA" = "$GITHUB_SHA"
+          echo 'Verified Linux release archive and checksum are available as workflow artifacts.' >> "$GITHUB_STEP_SUMMARY"

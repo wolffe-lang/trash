@@ -12,6 +12,25 @@ captures on PAX, and hardened against a power cut part-way, two commands at
 once, a trash bigger than its volume, and permissions that refuse a move.
 PAX's image carrying them comes next.
 
+## Installing 0.1.0
+
+Download `trash-0.1.0-x86_64-unknown-linux-gnu.tar.gz` and its `.sha256`
+file from the [release](https://github.com/wolffe-lang/trash/releases/tag/v0.1.0).
+In the download directory, verify and unpack them on a Linux x86-64 system:
+
+```sh
+sha256sum -c trash-0.1.0-x86_64-unknown-linux-gnu.tar.gz.sha256
+tar -xzf trash-0.1.0-x86_64-unknown-linux-gnu.tar.gz
+./trash-0.1.0-x86_64-unknown-linux-gnu/trash --version
+```
+
+The experimental archive was built on Ubuntu 24.04 and uses the system glibc.
+Keep the unpacked directory with its licence and `THIRD-PARTY-NOTICES`. Run
+its commands by explicit path or put the directory on your `PATH`. It has the
+five commands below and does not install or replace `rm`. `trash-rm` takes a
+pattern, not a `--version` option. For PAX, use a separately built static
+package, not this Linux archive.
+
 ## Using it
 
 ### The five commands

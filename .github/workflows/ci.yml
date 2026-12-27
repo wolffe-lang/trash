@@ -17,20 +17,46 @@ concurrency:
   group: ${{ github.event_name == 'pull_request' && format('trash-pr-{0}', github.head_ref) || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      full: ${{ steps.select.outputs.full }}
+    steps:
+      - id: select
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          LABELLED: ${{ contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix') }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" != pull_request || "$LABELLED" == true ]]; then
+            echo full=true >> "$GITHUB_OUTPUT"
+          else
+            echo full=false >> "$GITHUB_OUTPUT"
+          fi
   unit:
-    if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) }}
+    needs: plan
+    if: ${{ needs.plan.outputs.full == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - run: bash tools/gate unit
   linux:
-    if: ${{ (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-matrix') || contains(github.event.pull_request.labels.*.name, 'ci') || contains(github.event.pull_request.labels.*.name, 'release-matrix')) }}
+    needs: plan
+    if: ${{ needs.plan.outputs.full == 'true' }}
     runs-on: ubuntu-24.04
     # The image step's 40 minutes, plus 20 for the gate and the upload.
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       # The image is cached by every file its tag covers (tools/in-container): the
       # recipe, the inputs lock, the fetcher and the Python requirement files. A
       # restored image is held to ci/packages.lock and ci/oracle-manifest.lock like a
@@ -91,3 +117,59 @@ jobs:
             target/gate
             target/oracle
             target/census/linux.json
+  archive:
+    needs: plan
+    if: ${{ needs.plan.outputs.full == 'true' && (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'release-matrix')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: wolffe-lang/homebrew-wolf
+          ref: 3c268d737dc3080707638f54740cc941df4c654e
+          path: release-infrastructure
+          persist-credentials: false
+      - run: bash tools/release-archive release-infrastructure target/release-home
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trash-linux-x86_64-release
+          if-no-files-found: error
+          path: |
+            target/dist/*.tar.gz
+            target/dist/*.tar.gz.sha256
+  tier:
+    needs: [plan, unit, linux, archive]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check the selected jobs
+        env:
+          PLAN: ${{ needs.plan.result }}
+          FULL: ${{ needs.plan.outputs.full }}
+          UNIT: ${{ needs.unit.result }}
+          LINUX: ${{ needs.linux.result }}
+          ARCHIVE: ${{ needs.archive.result }}
+          WANT_ARCHIVE: ${{ github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'release-matrix') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PLAN" == success ]]
+          if [[ "$FULL" == true ]]; then
+            [[ "$UNIT" == success && "$LINUX" == success ]]
+            if [[ "$WANT_ARCHIVE" == true ]]; then
+              [[ "$ARCHIVE" == success ]]
+              echo 'PASS tier release unit linux archive'
+            else
+              echo 'PASS tier full unit linux'
+            fi
+          elif [[ "$FULL" == false && "$UNIT" == skipped && "$LINUX" == skipped && "$ARCHIVE" == skipped ]]; then
+            echo 'NOOP tier unlabelled pull request'
+          else
+            exit 1
+          fi
