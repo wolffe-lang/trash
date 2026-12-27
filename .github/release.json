@@ -11,7 +11,8 @@
     "trash-empty": "target/release/trash-empty",
     "trash-list": "target/release/trash-list",
     "trash-restore": "target/release/trash-restore",
-    "trash-rm": "target/release/trash-rm"
+    "trash-rm": "target/release/trash-rm",
+    "rm": "target/release/trash"
   },
   "version_args": ["--version"],
   "version_pattern": "^trash(?:-empty|-list|-restore)? \\(wolffe-lang trash\\) (?P<version>[0-9]+\\.[0-9]+\\.[0-9]+)$",
