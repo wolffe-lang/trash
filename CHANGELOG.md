@@ -1,6 +1,6 @@
 ## Unreleased
 
-## 0.1.0 — 2026-12-26
+## 0.1.0 — 2026-12-28
 
 - First experimental release of `trash`, `trash-list`, `trash-restore`,
   `trash-rm` and `trash-empty`. The Linux x86-64 archive has no `rm` alias.
